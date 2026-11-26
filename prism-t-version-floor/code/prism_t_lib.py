@@ -78,7 +78,7 @@ H3_FORMAT_ANCHORED = ["semiotic", "narrative", "experiential"]
 
 
 def load_config() -> dict:
-    return yaml.safe_load((PAPER_DIR / "PL1_CONFIG.yaml").read_text())
+    return yaml.safe_load((DATA_DIR / "PL1_CONFIG.yaml").read_text())
 
 
 def load_bank() -> dict:

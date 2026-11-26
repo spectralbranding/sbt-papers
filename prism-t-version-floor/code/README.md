@@ -21,12 +21,17 @@ PRISM-B extractor, floors/bootstrap stats, concordance + exclusion rule).
 
 ## Run commands
 
+Run from the paper folder (the parent of `code/`). Dependencies are listed in
+`code/requirements.txt`; `uv run --with-requirements` resolves them per run, so
+nothing needs installing first. `httpx` is needed even for the offline steps,
+because `prism_core.provider` imports it.
+
 ```sh
 # 0. Unit tests (no API spend; must pass before collection)
-uv run pytest code/tests/ -q
+uv run --with-requirements code/requirements.txt pytest code/tests/ -q
 
 # 0a. Power analysis (no API spend; publishes with the paper)
-uv run python code/power_analysis.py \
+uv run --with-requirements code/requirements.txt python code/power_analysis.py \
     --out data/power_analysis.json
 
 # 1. Pre-flight pilot (keys via bws; ~38 calls) -> exclusion verdict
@@ -39,7 +44,7 @@ bws run -- code/run_campaign.sh negcontrol
 #    merge shards: cat data/ve1_records_*.jsonl >> data/ve1_records.jsonl
 
 # 3. PL4 analysis (seeded, deterministic; --excluded-ops from the pilot verdict)
-uv run python code/estimator.py \
+uv run --with-requirements code/requirements.txt python code/estimator.py \
     --records data/ve1_records.jsonl \
     --out data/pl4_results.json \
     --excluded-ops OP4 --robustness

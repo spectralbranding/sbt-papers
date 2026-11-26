@@ -1,0 +1,11 @@
+# PRISM-T (2026ba) companion code: dependencies.
+# Use: uv run --with-requirements code/requirements.txt python code/estimator.py ...
+# Versions are the ones the 2026-11-26 clean-clone reproduction ran with (Python 3.14).
+numpy>=2.4
+scipy>=1.17
+pyyaml>=6.0
+# httpx: imported by prism_core.provider, which prism_t_lib loads on every run,
+# including the offline estimator and power-analysis steps.
+httpx>=0.28
+# Unit suite only.
+pytest>=9.0
