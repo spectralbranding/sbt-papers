@@ -333,6 +333,9 @@ propositions:
       - type: citation
         anchor: "AAAI-26 pilot + research-assessment reform (§7.2-7.3)"
         citation_keys: [goldberg-2026-aiassisted-peer-review, hicks-2015-bibliometrics-leiden-manifesto]
+      - type: citation
+        anchor: "AI reviews judged more helpful to authors; proposal that journals publish an official review prompt (§7.3)"
+        citation_keys: [king-2026-ai-article-reviews]
     body_sections: ["§7.2 Scalar Metrics and Structural Alternatives", "§7.3 The Future of Peer Review"]
   - id: P11
     statement: >-
@@ -601,6 +604,29 @@ propositions:
       L0-L4 without residue, then the drift gate and the retention gap are two
       incidents rather than a pattern, and the generalization is unsupported.
     body_sections: ["§6 What Sustained Use Changed"]
+  - id: P23
+    statement: >-
+      Verification of the computation and verification of the printed claims
+      are separate joints. A replication certificate can secure the first --
+      that the deposited code produced the logged estimates -- and by its own
+      account stops there, leaving the comparison between each printed value
+      and the estimate it reports to a human reading the manuscript. That
+      second joint belongs to the specification. Version 0.1.0 covers half of
+      it (each result is mapped to a claim) and lacks the other half (a
+      pointer from each result to the estimate behind it); a per-result
+      source field naming a certified estimate would close it. The two
+      mechanisms compose in the same way the content and process layers do.
+    antecedents: [P18]
+    falsifier: >-
+      If a computation-side mechanism is shown to bind the printed values of
+      an article, not only its output files and logged estimates, without a
+      separate author-supplied mapping, the second joint is already closed and
+      the specification adds nothing at it.
+    evidence:
+      - type: citation
+        anchor: "Replication certification binds code to logged estimates, not to the printed article (§7.6)"
+        citation_keys: [king-2026-replication-certification-publication]
+    body_sections: ["§7.6 The Content Layer and the Process Layer"]
 
 # ============================================================================
 # Findings -- what the twenty-paper demonstration shows
@@ -767,6 +793,8 @@ external_anchors:
   - {citation_key: aczel-2026-investigating-analytical-robustness, role: motivating_evidence, spine_nodes: [P2, P6], note: "Many-analysts reanalysis of 100 studies: the cost of analytical underspecification, measured"}
   - {citation_key: stocker-2025-rethinking-production-publication, role: prior_art_closest, spine_nodes: [P3, P18], note: "reborn -- machine-readable findings emitted from the computing environment during data analysis, deposited with the article and collected into a knowledge graph; the born-readable position, and the closest prior art"}
   - {citation_key: bucur-2023-nanopublication-based-semantic-publishing, role: prior_art_closest, spine_nodes: [P3, P19], note: "Field study: a journal special issue published entirely as formal claims, including reviews and decisions; participant difficulty, confidence and willingness-to-repeat ratings -- the closest thing this literature has to an adoption test"}
+  - {citation_key: king-2026-ai-article-reviews, role: supporting_evidence, spine_nodes: [P10], note: "AI reviews preferred to strong human reviews on helpfulness to the author; proposes a journal-published official review prompt; states the result does not speak to editorial decisions"}
+  - {citation_key: king-2026-replication-certification-publication, role: prior_art_contrast, spine_nodes: [P23], note: "Replication certificate: a signed, timestamped record binding deposited code to its logged estimates; by its own account it does not bind the printed article"}
   - {citation_key: brembs-2023-replacing-academic-journals, role: theoretical_anchor, spine_nodes: [P20], note: "The institutional counterpart: community-governed open standards, substitutable providers, funder-driven redirection; frames the obstacle as a collective-action problem"}
 
 # ============================================================================
