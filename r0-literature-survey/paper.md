@@ -6,7 +6,7 @@ ORCID: 0009-0000-6893-9231
 
 DOI: [10.5281/zenodo.18945217](https://doi.org/10.5281/zenodo.18945217)
 
-Working Paper v1.5.0 – March 2026 (revised September 2026)
+Working Paper v1.6.0 – March 2026 (revised November 2026)
 
 ## Abstract
 
@@ -81,7 +81,7 @@ Lancaster's [-@lancaster-1966-new-approach-consumer] seminal paper, "A New Appro
 
 This reframing was geometrically consequential. Products are no longer abstract entities in a utility function; they are points (or rays, in the case of linear technologies) in a concrete vector space. Competition occurs when products occupy nearby positions in characteristics space. Innovation corresponds to the introduction of new products that access previously unoccupied regions.
 
-Lancaster's framework has been extended in several directions. Rosen [-@rosen-1974-hedonic-prices-implicit] developed hedonic price theory, which relates the market price of a good to its position in characteristics space, with implicit prices for each characteristic determined by market equilibrium. This approach became foundational in housing economics and environmental valuation. In marketing, the characteristics-space perspective underpins conjoint analysis [@green-1978-conjoint-analysis-consumer], where products are decomposed into attribute levels whose part-worths are estimated from consumer choice data.
+Lancaster's framework has been extended in several directions. Rosen [-@rosen-1974-hedonic-prices-implicit] developed hedonic price theory, which relates the market price of a good to its position in characteristics space, with implicit prices for each characteristic determined by market equilibrium. This approach became foundational in housing economics and environmental valuation. Pauwels and D'Aveni [-@pauwels-2016-formation-evolution-replacement] give the hedonic tradition a dynamic, disequilibrium form: the fair value line relating price to the primary quality dimension forms, evolves (rising, eroding, steepening, flattening, blurring) and is replaced when a different attribute comes to explain price. The price-relevant dimension can therefore change over time, but only among the attributes the analyst has coded, and what changes is the price–quality relationship, not any observer's perception. In marketing, the characteristics-space perspective underpins conjoint analysis [@green-1978-conjoint-analysis-consumer], where products are decomposed into attribute levels whose part-worths are estimated from consumer choice data.
 
 ### Hotelling's Spatial Competition
 
@@ -388,13 +388,13 @@ To systematically identify the gap, we assess each surveyed tradition against si
 | Tradition | Dimensionality | Metric structure | Observer heterogeneity | Temporal dynamics | Generative mechanism | Empirical validation |
 |---|---|---|---|---|---|---|
 | MDS (Torgerson, Kruskal, Bijmolt & Wedel) | Low (2-3) | Euclidean (assumed) | INDSCAL weights | Static | None | Extensive |
-| Lancaster / Hotelling | Theoretically high; practically low | Euclidean (assumed) | Preference weights only | Static | None (positions given) | Moderate (hedonic pricing) |
+| Lancaster / Hotelling | Theoretically high; practically low | Euclidean (assumed) | Preference weights only | Static (dynamic price–quality extension: Pauwels & D'Aveni) | None (positions given) | Moderate (hedonic pricing) |
 | Conceptual Spaces (Gardenfors) | Variable, theory-agnostic | Euclidean (assumed) | Not modeled | Minimal | None | Limited (cognitive experiments) |
 | Non-Euclidean Perception (Todd, Bujack) | Low (3D vision, color) | Riemannian / non-Riemannian | Individual distortions | Static | Sensory processing | Extensive (psychophysics) |
 | Information Geometry (Amari) | High (parameter spaces) | Fisher-Rao | Implicit (different distributions) | Via geodesic flow | Statistical estimation | Strong (neuroscience) |
 | INDSCAL / DeSarbo | Low (2-4) | Weighted Euclidean | Dimension weights / latent classes | Static | None | Extensive |
 
-*Notes*: Empirical validation ratings are relative to the tradition's own criteria. "Extensive" = decades of marketing applications; "Limited" = few published cases; "Proposed" = framework exists but formal properties unproven. Static = cross-sectional estimation only; no temporal updating mechanism.
+*Notes*: Empirical validation ratings are relative to the tradition's own criteria. "Extensive" = decades of marketing applications; "Limited" = few published cases; "Proposed" = framework exists but formal properties unproven. Static = cross-sectional estimation only; no temporal updating mechanism. The Lancaster / Hotelling entry stays Static for positions and perception; its dynamic extension models change in the price–quality relationship among coded attributes [@pauwels-2016-formation-evolution-replacement].
 
 **Table 1b.** Classification Matrix — Dynamical, Topological, and Integrative Traditions.
 

@@ -92,7 +92,7 @@ stylized_facts:
     evidence:
       - type: documented_case
         anchor: "Dove Real Beauty longitudinal divergence; Tropicana redesign failure."
-        citation_keys: [danthinne-2022, effie-2006, zmuda-2009]
+        citation_keys: [danthinne-2022-real-beauty-effects, effie-2006-dove-campaign-real, zmuda-2009-tropicana-lines-sales]
     body_sections: ["Introduction"]
 
 # ============================================================================
@@ -267,7 +267,7 @@ propositions:
     evidence:
       - type: derivation
         anchor: "Kato–Rellich perturbation bound + Diaconis–Stroock spectral-gap bound."
-        citation_keys: [kato-1995, diaconis-stroock-1991, reed-simon-1978]
+        citation_keys: [kato-1995-perturbation-theory-linear, diaconis-1991-geometric-bounds-eigenvalues, reed-1978-methods-modern-mathematical]
     falsifier: >-
       P1 states a sufficient condition, so exactly one class of observation
       falsifies it: a brand with independently measured μ ≫ λ that loses cohort
@@ -289,7 +289,7 @@ propositions:
     evidence:
       - type: analytic
         anchor: "Perception operator as Markov semigroup; spectral gap = cluster separability."
-        citation_keys: [von-luxburg-2007, froyland-padberg-2009]
+        citation_keys: [luxburg-2007-tutorial-spectral-clustering, froyland-2009-almostinvariant-sets-invariant]
     body_sections: ["Theory: The Perception Operator and Spectral Separability"]
   - id: P3
     statement: >-
@@ -305,7 +305,7 @@ propositions:
     evidence:
       - type: analytic
         anchor: "Window-mismatch + rational inattention + spectral-bias scale dependence."
-        citation_keys: [harris-1978, sims-2003, caplin-2025, tancik-2020]
+        citation_keys: [harris-1978-use-windows-harmonic, sims-2003-implications-rational-inattention, caplin-2025-introduction-cognitive-economics, tancik-2020-fourier-features-let-networks]
     body_sections: ["Theory: Spectral Leakage and Corrective Emission"]
   - id: P4
     statement: >-
@@ -319,7 +319,7 @@ propositions:
     evidence:
       - type: analytic
         anchor: "μ ∝ SOV × eigenspace alignment; off-eigenvector emissions inflate λ (CBIM diagnostic)."
-        citation_keys: [hanssens-pauwels-2016, urde-2013, matejka-mckay-2015]
+        citation_keys: [hanssens-2016-demonstrating-value-marketing, urde-2013-corporate-brand-identity, matejka-2015-rational-inattention-discrete]
     body_sections: ["Theory: Spectral Leakage and Corrective Emission"]
   - id: P5
     statement: >-
@@ -333,7 +333,7 @@ propositions:
     evidence:
       - type: derivation
         anchor: "Spectral-gap-to-mixing-time correspondence; absorbing state."
-        citation_keys: [levin-peres-2017, saloff-coste-1997, cover-thomas-2006]
+        citation_keys: [levin-2009-markov-chains-mixing, saloffcoste-1997-lectures-finite-markov, cover-2006-elements-information-theory]
     falsifier: >-
       Falsified if a brand with μ < λ for an interval exceeding τ_mix shows
       statistically significant cohort centroid separation post-shock.
@@ -351,7 +351,7 @@ propositions:
     evidence:
       - type: derivation
         anchor: "exp(−λt) lower bound on gap decay grounds campaign pulsing."
-        citation_keys: [montenegro-tetali-2006, naik-1999]
+        citation_keys: [montenegro-2006-mathematical-aspects-mixing, naik-1999-estimating-halflife-advertisements]
     body_sections: ["Theory: The Threshold Inequality"]
   - id: P7
     statement: >-
@@ -390,7 +390,7 @@ propositions:
     evidence:
       - type: derivation
         anchor: "Almost-invariant set lifetime bound + Oseledets Lyapunov sign condition."
-        citation_keys: [froyland-padberg-2009, oseledets-1968]
+        citation_keys: [froyland-2009-almostinvariant-sets-invariant, oseledets-1968-multiplicative-ergodic-theorem]
     body_sections: ["Theory: Almost-Invariant Sets and Separability Lifetime"]
   - id: P9
     statement: >-
@@ -404,7 +404,7 @@ propositions:
     evidence:
       - type: analytic
         anchor: "RIP structural parallel positioning the result for signal-processing readers."
-        citation_keys: [candes-romberg-tao-2006, donoho-2006]
+        citation_keys: [cands-2006-robust-uncertainty-principles, donoho-2006-compressed-sensing]
     body_sections: ["Theory: Connection to Compressed Sensing"]
   - id: P10
     statement: >-
@@ -419,7 +419,7 @@ propositions:
     evidence:
       - type: analytic
         anchor: "DBA decay ≈ λ, activation spend ≈ μ; GRP→perception bridge."
-        citation_keys: [romaniuk-sharp-2016, mela-gupta-lehmann-1997, hanssens-pauwels-2016, clarke-1976]
+        citation_keys: [romaniuk-2016-how-brands-grow, mela-1997-longterm-impact-promotion, hanssens-2016-demonstrating-value-marketing, clarke-1976-econometric-measurement-duration]
     body_sections: ["Discussion: The μ–λ Residual as Brand Health Dashboard", "Managerial Implications"]
   - id: P11
     statement: >-
@@ -449,7 +449,7 @@ propositions:
           Rank-1 update spectrum of P = (I + S·1sᵀ)/(S+1); stationarity and
           double-jeopardy diagonal verified numerically (switching_matrix_gap.py,
           seed 2026; illustrative author-proposed shares and S values).
-        citation_keys: [ehrenberg-1965, goodhardt-ehrenberg-chatfield-1984, ehrenberg-goodhardt-barwise-1990]
+        citation_keys: [ehrenberg-1965-appraisal-markov-brand-switching, goodhardt-1984-dirichlet-comprehensive-model, ehrenberg-1990-double-jeopardy-revisited]
     falsifier: >-
       Falsified if a purchase-level switching matrix consistent with a
       stationary Dirichlet market exhibits a second eigenvalue differing from
@@ -716,25 +716,25 @@ corpus_precedents:
 # External anchor literature — the three mathematical traditions + marketing
 # ============================================================================
 external_anchors:
-  - {citation_key: kato-1995, role: derivation_basis, spine_nodes: [P1, M1], note: "Kato–Rellich perturbation theory for linear operators"}
-  - {citation_key: diaconis-stroock-1991, role: derivation_basis, spine_nodes: [P1, P5], note: "Diaconis–Stroock geometric spectral-gap bounds for reversible Markov chains"}
-  - {citation_key: reed-simon-1978, role: derivation_basis, spine_nodes: [P1], note: "Methods of Modern Mathematical Physics IV — operator analysis"}
-  - {citation_key: froyland-padberg-2009, role: framework_source, spine_nodes: [P2, P8], note: "Almost-invariant sets in stochastic flows (transfer-operator framework)"}
-  - {citation_key: von-luxburg-2007, role: framework_source, spine_nodes: [P2], note: "Spectral clustering — gap as cluster separability"}
-  - {citation_key: oseledets-1968, role: derivation_basis, spine_nodes: [P8], note: "Multiplicative ergodic theorem — Lyapunov sign condition"}
-  - {citation_key: levin-peres-2017, role: derivation_basis, spine_nodes: [P5], note: "Markov chains and mixing times (τ_mix ≤ C/λ)"}
-  - {citation_key: montenegro-tetali-2006, role: derivation_basis, spine_nodes: [P6], note: "exp(−λt) lower bound on gap decay (pulse sufficiency)"}
-  - {citation_key: candes-romberg-tao-2006, role: structural_parallel, spine_nodes: [P9], note: "Restricted isometry property / compressed sensing"}
-  - {citation_key: harris-1978, role: mechanism_source, spine_nodes: [P3], note: "Window-mismatch mechanism for emission-side leakage"}
-  - {citation_key: sims-2003, role: mechanism_source, spine_nodes: [P3], note: "Rational inattention — reception-side leakage"}
-  - {citation_key: tancik-2020, role: mechanism_source, spine_nodes: [P3], note: "Spectral bias — scale-dependent λ for neural/AI observers"}
-  - {citation_key: dekimpe-hanssens-1995, role: rival_framework, spine_nodes: [A1, P10], note: "Persistence testing — brand-aggregate evolving vs stationary"}
-  - {citation_key: romaniuk-sharp-2016, role: empirical_anchor, spine_nodes: [P10], note: "Distinctive brand assets — DBA decay ≈ λ, activation ≈ μ"}
-  - {citation_key: hanssens-pauwels-2016, role: estimation_bridge, spine_nodes: [P4, P10], note: "GRP-weighted reach → perception-rate bridge for μ"}
-  - {citation_key: cleeren-2013, role: empirical_analog, spine_nodes: [P1], note: "Asymmetric recovery from product-harm crises (behavioral analog of μ, Δ)"}
-  - {citation_key: ehrenberg-1965, role: rival_framework, spine_nodes: [P11, A3], note: "Appraisal of Markov brand-switching models — the stationary equilibrium tradition"}
-  - {citation_key: goodhardt-ehrenberg-chatfield-1984, role: rival_framework, spine_nodes: [P11, A3], note: "NBD-Dirichlet stationary market model — equilibrium location without a rate layer"}
-  - {citation_key: ehrenberg-goodhardt-barwise-1990, role: empirical_anchor, spine_nodes: [P11], note: "Double jeopardy — the equilibrium signature reproduced by the switching-matrix diagonal"}
+  - {citation_key: kato-1995-perturbation-theory-linear, role: derivation_basis, spine_nodes: [P1, M1], note: "Kato–Rellich perturbation theory for linear operators"}
+  - {citation_key: diaconis-1991-geometric-bounds-eigenvalues, role: derivation_basis, spine_nodes: [P1, P5], note: "Diaconis–Stroock geometric spectral-gap bounds for reversible Markov chains"}
+  - {citation_key: reed-1978-methods-modern-mathematical, role: derivation_basis, spine_nodes: [P1], note: "Methods of Modern Mathematical Physics IV — operator analysis"}
+  - {citation_key: froyland-2009-almostinvariant-sets-invariant, role: framework_source, spine_nodes: [P2, P8], note: "Almost-invariant sets in stochastic flows (transfer-operator framework)"}
+  - {citation_key: luxburg-2007-tutorial-spectral-clustering, role: framework_source, spine_nodes: [P2], note: "Spectral clustering — gap as cluster separability"}
+  - {citation_key: oseledets-1968-multiplicative-ergodic-theorem, role: derivation_basis, spine_nodes: [P8], note: "Multiplicative ergodic theorem — Lyapunov sign condition"}
+  - {citation_key: levin-2009-markov-chains-mixing, role: derivation_basis, spine_nodes: [P5], note: "Markov chains and mixing times (τ_mix ≤ C/λ)"}
+  - {citation_key: montenegro-2006-mathematical-aspects-mixing, role: derivation_basis, spine_nodes: [P6], note: "exp(−λt) lower bound on gap decay (pulse sufficiency)"}
+  - {citation_key: cands-2006-robust-uncertainty-principles, role: structural_parallel, spine_nodes: [P9], note: "Restricted isometry property / compressed sensing"}
+  - {citation_key: harris-1978-use-windows-harmonic, role: mechanism_source, spine_nodes: [P3], note: "Window-mismatch mechanism for emission-side leakage"}
+  - {citation_key: sims-2003-implications-rational-inattention, role: mechanism_source, spine_nodes: [P3], note: "Rational inattention — reception-side leakage"}
+  - {citation_key: tancik-2020-fourier-features-let-networks, role: mechanism_source, spine_nodes: [P3], note: "Spectral bias — scale-dependent λ for neural/AI observers"}
+  - {citation_key: dekimpe-1995-persistence-marketing-effects, role: rival_framework, spine_nodes: [A1, P10], note: "Persistence testing — brand-aggregate evolving vs stationary"}
+  - {citation_key: romaniuk-2016-how-brands-grow, role: empirical_anchor, spine_nodes: [P10], note: "Distinctive brand assets — DBA decay ≈ λ, activation ≈ μ"}
+  - {citation_key: hanssens-2016-demonstrating-value-marketing, role: estimation_bridge, spine_nodes: [P4, P10], note: "GRP-weighted reach → perception-rate bridge for μ"}
+  - {citation_key: cleeren-2013-rising-ashes-how, role: empirical_analog, spine_nodes: [P1], note: "Asymmetric recovery from product-harm crises (behavioral analog of μ, Δ)"}
+  - {citation_key: ehrenberg-1965-appraisal-markov-brand-switching, role: rival_framework, spine_nodes: [P11, A3], note: "Appraisal of Markov brand-switching models — the stationary equilibrium tradition"}
+  - {citation_key: goodhardt-1984-dirichlet-comprehensive-model, role: rival_framework, spine_nodes: [P11, A3], note: "NBD-Dirichlet stationary market model — equilibrium location without a rate layer"}
+  - {citation_key: ehrenberg-1990-double-jeopardy-revisited, role: empirical_anchor, spine_nodes: [P11], note: "Double jeopardy — the equilibrium signature reproduced by the switching-matrix diagonal"}
 
 # ============================================================================
 # Open questions / boundary edges

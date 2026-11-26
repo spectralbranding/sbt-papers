@@ -518,13 +518,13 @@ corpus_precedents:
 # ============================================================================
 external_anchors:
   - {citation_key: vredenburg-2020-brands-taking-stand, role: motivates, spine_nodes: [P0, P3], note: "Woke-washing / authenticity-evaluation typology mapped onto SBT coherence types"}
-  - {citation_key: mukherjee-2020-brand-activism, role: formalized_by, spine_nodes: [P2, A1], note: "Activism helps-and-hurts by ideological alignment — recast as cohort property, not moderator"}
-  - {citation_key: hydock-2022-differential-response, role: supports, spine_nodes: [P2], note: "Structurally bipolar response to corporate political advocacy"}
-  - {citation_key: holt-2002-why-brands-cause-trouble, role: complemented_by, spine_nodes: [P4], note: "Cultural branding paradigm complemented with dimension-level formalization"}
-  - {citation_key: brakus-2009-brand-experience, role: extended_by, spine_nodes: [M1], note: "Four brand-experience dimensions mapped into SBT eight"}
-  - {citation_key: becker-olsen-2006-impact-perceived-csr, role: supports, spine_nodes: [P1, P3], note: "Perceived CSR-product fit as prerequisite for positive response"}
-  - {citation_key: vanhamme-2009-too-good-to-be-true, role: supports, spine_nodes: [P1], note: "CSR history as buffer — Patagonia's operational anchor"}
-  - {citation_key: eisenhardt-1989-building-theories, role: methods_anchor, spine_nodes: [M1, L3], note: "Theory-building single-case design tradition"}
+  - {citation_key: mukherjee-2020-brand-activism-does, role: formalized_by, spine_nodes: [P2, A1], note: "Activism helps-and-hurts by ideological alignment — recast as cohort property, not moderator"}
+  - {citation_key: hydock-2022-differential-response-corporate, role: supports, spine_nodes: [P2], note: "Structurally bipolar response to corporate political advocacy"}
+  - {citation_key: holt-2002-why-do-brands, role: complemented_by, spine_nodes: [P4], note: "Cultural branding paradigm complemented with dimension-level formalization"}
+  - {citation_key: brakus-2009-brand-experience-what, role: extended_by, spine_nodes: [M1], note: "Four brand-experience dimensions mapped into SBT eight"}
+  - {citation_key: beckerolsen-2006-impact-perceived-corporate, role: supports, spine_nodes: [P1, P3], note: "Perceived CSR-product fit as prerequisite for positive response"}
+  - {citation_key: vanhamme-2009-too-good-be, role: supports, spine_nodes: [P1], note: "CSR history as buffer — Patagonia's operational anchor"}
+  - {citation_key: eisenhardt-1989-building-theories-case, role: methods_anchor, spine_nodes: [M1, L3], note: "Theory-building single-case design tradition"}
   - {citation_key: yin-2018-case-study-research, role: methods_anchor, spine_nodes: [M1, L3], note: "Case study research design and methods"}
   - {citation_key: puntoni-2010-meaning-matters-polysemy, role: formalized_by, spine_nodes: [P2], note: "Advertising polysemy formalized with a mechanism"}
   - {citation_key: hermann-2026-trusting-ai-agents, role: extends, spine_nodes: [P5, F_r15_replication], note: "Agentic commerce: AI agents as a structurally distinct high-machine-readable-weight cohort"}

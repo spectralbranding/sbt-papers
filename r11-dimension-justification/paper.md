@@ -6,7 +6,7 @@ ORCID: 0009-0000-6893-9231
 
 DOI: [10.5281/zenodo.19207599](https://doi.org/10.5281/zenodo.19207599)
 
-Working Paper v1.4.0 – March 2026 (revised August 2026)
+Working Paper v1.5.0 – March 2026 (revised November 2026)
 
 ## Abstract
 
@@ -467,7 +467,7 @@ At $n = 2$, only 10% of the observer weight space on $\Delta^1$ lies near the pa
 
 ### The Input Variable Problem
 
-MDS operates on similarity judgments or attribute ratings provided by respondents. If the input instrument does not include items measuring temporal perception (heritage, nostalgia, future orientation) or economic signaling (price-quality inference, value perception), these channels cannot appear in the output space. The "two to three dimensions" finding may reflect the dimensionality of the measurement instrument as much as the dimensionality of perception.
+MDS operates on similarity judgments or attribute ratings provided by respondents. If the input instrument does not include items measuring temporal perception (heritage, nostalgia, future orientation) or economic signaling (price-quality inference, value perception), these channels cannot appear in the output space. The "two to three dimensions" finding may reflect the dimensionality of the measurement instrument as much as the dimensionality of perception. The same limit appears in hedonic price models: Pauwels and D'Aveni [-@pauwels-2016-formation-evolution-replacement] show that the attribute explaining price can be replaced over time; in their framework the replacement is found among the attributes the analyst has coded, and they list omitted variables that hedonic equations should include. A price-relevant dimension outside the coded set would show up only as a weaker fit of the primary dimension and as unexplained price variance.
 
 This is an empirically testable prediction. If SBT is correct, a survey instrument designed to measure all eight meaning channels — with dedicated items for each — should yield eight factors with non-trivial loadings in exploratory factor analysis, even though the first two or three factors explain most variance. The critical test is not whether 2-3 factors explain "enough" variance (by some threshold) but whether the remaining factors carry discriminative information about coherence types that the first 2-3 miss.
 

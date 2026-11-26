@@ -102,7 +102,10 @@ propositions:
       Characteristics-space economics (Lancaster, Hotelling) place products as
       points in attribute space but assume objective, universally perceived
       characteristics, static positions, and flat Euclidean geometry — ruling
-      out the observer heterogeneity central to brand experience.
+      out the observer heterogeneity central to brand experience. The hedonic
+      branch has a dynamic extension, but what it lets change is the
+      price–quality relationship among coded attributes, not positions as
+      perceived.
     conditions: null
     antecedents: [P2]
     evidence:
@@ -111,6 +114,12 @@ propositions:
           Lancaster's characteristics theory, Hotelling spatial competition,
           and the geometric-pocket result for specialist niches.
         citation_keys: [lancaster-1966-new-approach-consumer, hotelling-1929-stability-competition-economic, rosen-1974-hedonic-prices-implicit, peli-1999-market-partitioning-geometry]
+      - type: citation
+        anchor: >-
+          The fair value line (price on the primary quality dimension) forms,
+          evolves and is replaced when a different coded attribute comes to
+          explain price; conceptual framework with empirical illustrations.
+        citation_keys: [pauwels-2016-formation-evolution-replacement]
     body_sections: ["3. Characteristics Space Models"]
 
   - id: P5

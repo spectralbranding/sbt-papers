@@ -621,6 +621,7 @@ external_anchors:
   - {citation_key: rossiter-2002-coarse-procedure-scale, role: methodological_warrant, spine_nodes: [P2], note: "C-OAR-SE — conceptual analysis can precede/supersede factor analysis; SBT adds the completeness test"}
   - {citation_key: borsboom-2003-theoretical-status-latent, role: methodological_warrant, spine_nodes: [P2], note: "Factor analysis cannot identify construct domains from within"}
   - {citation_key: flake-2020-measurement-schmeasurement-questionable, role: methodological_warrant, spine_nodes: [P2], note: "Dimensionality-by-convenience as a questionable measurement practice"}
+  - {citation_key: pauwels-2016-formation-evolution-replacement, role: supporting_evidence, spine_nodes: [A2], note: "Hedonic price models detect a change in the price-relevant attribute only among coded attributes; cited for the input-variable limit outside MDS, not for any SBT reading"}
   - {citation_key: churchill-1979-paradigm-developing-better, role: methodological_warrant, spine_nodes: [P2], note: "Domain specification before item generation"}
   - {citation_key: slaney-2017-validating-psychological-constructs, role: methodological_warrant, spine_nodes: [P3], note: "Construct-domain completeness = grounded + relevant + non-redundant"}
   - {citation_key: macinnis-2011-framework-conceptual-contributions, role: contribution_framing, spine_nodes: [P10], note: "Explicating contributions as durable conceptual advances"}
