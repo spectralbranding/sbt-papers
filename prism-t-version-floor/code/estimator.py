@@ -242,6 +242,97 @@ def h3_contrast(drift: dict, *, seed: int = SEED) -> dict:
     }
 
 
+# --- F2 / HV3: two-set by two-source interaction (cross-epoch; VE-2+) ------------
+
+
+def _cross_epoch_dim_readings(records: list[dict], ladder: dict, epoch_pair: tuple):
+    """channel-mean 8-vector per (panel, epoch, brand) at the ladder's top rung
+    under its matched extractor, run 1 only -- the same assembly
+    h2_decomposition uses, and run-filtered for the same reason."""
+    top = ladder["rungs"][-1]["model"]
+    ext = ladder["extractor"]["model"]
+    cells = defaultdict(list)
+    for r in records:
+        if r.get("dims") is None or r.get("flagged"):
+            continue
+        if r.get("renderer") != top or r.get("extractor") != ext:
+            continue
+        if r.get("epoch") not in epoch_pair:
+            continue
+        if r.get("run", 1) != 1:
+            continue
+        cells[(r["panel"], r["epoch"], r["brand"])].append(np.asarray(r["dims"], float))
+    return {k: np.mean(v, axis=0) for k, v in cells.items()}
+
+
+def f2_interaction(
+    records: list[dict],
+    ladder: dict,
+    brands: list[str],
+    *,
+    epoch_pair: tuple,
+    seed: int = SEED,
+) -> dict:
+    """HV3 / SPINE F2: the two-set by two-source interaction.
+
+    Sets are pre-registered (SPINE): the ARTIFACT-ANCHORED set is Semiotic,
+    Narrative, Experiential (`H3_FORMAT_ANCHORED` in code) and the
+    PRIOR-DEPENDENT set is Ideological, Cultural, Social, Temporal, Economic
+    (`H3_HIGH_DRIFT`). Sources are live-panel motion and pinned-panel drift.
+
+    Per brand, using the same mean-absolute-per-dimension-delta convention as
+    `per_dimension_drift` (0-10 scale):
+
+        interaction = (live_artifact - live_prior) - (pinned_artifact - pinned_prior)
+
+    The pre-registered prediction is interaction > 0: live motion loads the
+    artifact-anchored set while apparatus drift loads the prior-dependent set.
+    One-sided paired t over brands and a brand-cluster bootstrap CI, matching
+    `h3_contrast`. Holm correction is applied by the caller across the family of
+    admissible ladders, since that is the set of interaction tests reported.
+    """
+    e1, e2 = epoch_pair
+    means = _cross_epoch_dim_readings(records, ladder, epoch_pair)
+    rows, kept = [], []
+    for b in brands:
+        lv1, lv2 = means.get(("live", e1, b)), means.get(("live", e2, b))
+        pv1, pv2 = means.get(("pinned", e1, b)), means.get(("pinned", e2, b))
+        if any(v is None for v in (lv1, lv2, pv1, pv2)):
+            continue
+        live_d = np.abs(lv2 - lv1)
+        pin_d = np.abs(pv2 - pv1)
+        idx = {dim: k for k, dim in enumerate(DIMENSIONS)}
+        la = np.mean([live_d[idx[d]] for d in H3_FORMAT_ANCHORED])
+        lp = np.mean([live_d[idx[d]] for d in H3_HIGH_DRIFT])
+        pa = np.mean([pin_d[idx[d]] for d in H3_FORMAT_ANCHORED])
+        pp = np.mean([pin_d[idx[d]] for d in H3_HIGH_DRIFT])
+        rows.append(float((la - lp) - (pa - pp)))
+        kept.append(b)
+    if len(rows) < 3:
+        return {"n_brands": len(rows)}
+    arr = np.asarray(rows)
+    t, p_two = sps.ttest_1samp(arr, 0.0)
+    p_one = p_two / 2 if t > 0 else 1 - p_two / 2
+    per_brand = dict(zip(kept, arr.tolist()))
+
+    def stat(sample):
+        return float(np.mean([per_brand[b] for b in sample]))
+
+    lo, hi = pstats.cluster_bootstrap(kept, stat, n_boot=N_BOOT, seed=seed)
+    sd = float(np.std(arr, ddof=1))
+    return {
+        "n_brands": len(arr),
+        "mean_interaction": float(np.mean(arr)),
+        "ci95": [lo, hi],
+        "t": float(t),
+        "p_one_sided": float(p_one),
+        "cohen_d": float(np.mean(arr) / sd) if sd > 0 else None,
+        "artifact_anchored_set": H3_FORMAT_ANCHORED,
+        "prior_dependent_set": H3_HIGH_DRIFT,
+        "prediction": "interaction > 0",
+    }
+
+
 # --- H2 decomposition (live panel; VE-2+) ---------------------------------------
 
 
@@ -258,16 +349,18 @@ def h2_decomposition(
     under the ladder's top rung + matched extractor. Requires live-panel
     records at both epochs (VE-2+); on VE-1 alone this returns n_brands=0
     (live ≡ pinned at birth — PL0 §9.1)."""
-    readings_by_epoch: dict = defaultdict(dict)
-    for r in records:
-        if r.get("dims") is None or r.get("flagged"):
-            continue
-        key = (r["panel"], r["epoch"], r["brand"], r["renderer"], r["extractor"])
-        readings_by_epoch[key] = None  # marker; real assembly below
-    # assemble channel-mean readings per (panel, epoch)
+    # Channel-mean readings per (panel, epoch, brand, operator) -- RUN 1 ONLY.
+    # run 2 exists solely as the RC3 negative control, on one operator pair, and
+    # that pair IS the anthropic-opus ladder's top rung. Pooling it would build
+    # the pinned arm from two reads while the live arm keeps one, halving that
+    # ladder's floor noise and inflating its S/N by ~1.95 while leaving
+    # openai-gpt untouched. Every other function here is run-aware already
+    # (brand_readings keys on run; _reading defaults to run=1).
     cells = defaultdict(list)
     for r in records:
         if r.get("dims") is None or r.get("flagged"):
+            continue
+        if r.get("run", 1) != 1:
             continue
         cells[
             (r["panel"], r["epoch"], r["brand"], r["renderer"], r["extractor"])
@@ -295,8 +388,24 @@ def h2_decomposition(
         return float(np.mean([signal[b] for b in sample]))
 
     lo, hi = pstats.cluster_bootstrap(common, stat, n_boot=N_BOOT, seed=seed)
+    # F1's criterion is a RATIO whose bootstrap CI lower bound exceeds k, not the
+    # difference bounded above. h1_snr is the pre-registered ratio estimator (mean
+    # numerator over brands / mean denominator over brands, brand-cluster
+    # bootstrap); it is reused verbatim here with live drift over the pinned
+    # version floor, so the velocity S/N is the same statistic the version-pair
+    # S/N already uses rather than a second one invented for this arm.
+    snr = h1_snr(
+        {b: live_drift[b] for b in common},
+        {b: pinned_drift[b] for b in common},
+        seed=seed,
+    )
+    snr["k_sweep"] = {
+        str(k): (snr.get("ci95", [None])[0] is not None and snr["ci95"][0] > k)
+        for k in (1.5, 2.0, 3.0)
+    }
     return {
         "n_brands": len(common),
+        "snr_velocity": snr,
         "mean_live_drift": float(np.mean([live_drift[b] for b in common])),
         "mean_pinned_version_floor": float(np.mean([pinned_drift[b] for b in common])),
         "mean_brand_signal": float(np.mean(list(signal.values()))),
@@ -436,18 +545,68 @@ def _is_adjacent(ladder: dict, ri: str, rj: str) -> bool:
     return abs(rungs.index(ri) - rungs.index(rj)) == 1
 
 
+def live_anchor_records(records: list[dict], anchor_epoch: str) -> list[dict]:
+    """Present the anchor epoch's PINNED readings as its LIVE readings.
+
+    This is a protocol identity, not an imputation. At VE-1 the live panel and the
+    pinned panel are the same artifacts -- the pinned panel was captured live on
+    2026-07-02 and then frozen -- so velocity is undefined at t0 and the anchor's
+    live arm IS its pinned arm. EPOCH_2_CAPTURE_PROTOCOL section 1 states it ("the
+    anchor where the live panel coincides with the pinned panel at birth") and this
+    module's own docstring repeats it. The VE-1 records carry `panel: pinned`
+    because the two-panel schema postdates them.
+
+    Applied ONLY to the named anchor epoch, and it copies rather than relabels, so
+    the pinned arm is untouched and the same reading is never counted as two
+    independent observations of different artifacts.
+    """
+    out = list(records)
+    for r in records:
+        if r.get("epoch") == anchor_epoch and r.get("panel") == "pinned":
+            out.append({**r, "panel": "live"})
+    return out
+
+
+def cross_epoch_admissible(records: list[dict], ladder: dict, epochs: tuple) -> bool:
+    """A ladder enters a cross-epoch quantity only if its extractor is the SAME at
+    both epochs. Read from the data rather than hard-coded, so an operator change
+    disqualifies its ladder automatically. This is amendment 2c: the alibaba-qwen
+    ladder ran at VE-2 under a declared NEW extractor and therefore enters no
+    cross-epoch quantity."""
+    top = ladder["rungs"][-1]["model"]
+    seen = {}
+    for r in records:
+        if r.get("renderer") == top and r.get("epoch") in epochs:
+            seen.setdefault(r["epoch"], set()).add(r["extractor"])
+    if set(seen) != set(epochs):
+        return False
+    return len(set.union(*seen.values())) == 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--records", required=True)
+    ap.add_argument("--records", required=True, nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument(
         "--excluded-ops", default="", help="comma list from pilot, e.g. OP4"
     )
     ap.add_argument("--robustness", action="store_true")
+    ap.add_argument(
+        "--epoch-pair",
+        default=None,
+        help="e.g. VE-1,VE-2 -- runs the cross-epoch H2 decomposition (m1/m2)",
+    )
+    ap.add_argument(
+        "--live-anchor-epoch",
+        default=None,
+        help="epoch whose pinned panel IS its live panel by construction (VE-1)",
+    )
     args = ap.parse_args()
     from prism_t_lib import load_records  # noqa: PLC0415
 
-    records = load_records(Path(args.records))
+    records = []
+    for pth in args.records:
+        records += load_records(Path(pth))
     cfg = load_config()
     excluded = {s for s in args.excluded_ops.split(",") if s}
     out = {"primary": analyze(records, cfg, excluded_ops=excluded)}
@@ -466,6 +625,57 @@ def main() -> int:
                 records, cfg, excluded_ops=excluded, metric="mahalanobis"
             ),
         }
+    if args.epoch_pair:
+        e1, e2 = (x.strip() for x in args.epoch_pair.split(","))
+        recs = records
+        if args.live_anchor_epoch:
+            recs = live_anchor_records(records, args.live_anchor_epoch)
+        brands = sorted({r["brand"] for r in recs})
+        h2: dict = {
+            "epoch_pair": [e1, e2],
+            "live_anchor_epoch": args.live_anchor_epoch,
+            "by_ladder": {},
+        }
+        for lname, ladder in cfg["ladders"].items():
+            if not cross_epoch_admissible(recs, ladder, (e1, e2)):
+                h2["by_ladder"][lname] = {
+                    "admissible": False,
+                    "reason": (
+                        "extractor differs across epochs or ladder absent at one "
+                        "epoch; enters no cross-epoch quantity (amendment 2c)"
+                    ),
+                }
+                continue
+            res = h2_decomposition(recs, ladder, brands, epoch_pair=(e1, e2), seed=SEED)
+            res["admissible"] = True
+            if args.robustness:
+                res["euclidean"] = h2_decomposition(
+                    recs,
+                    ladder,
+                    brands,
+                    epoch_pair=(e1, e2),
+                    seed=SEED,
+                    metric="euclidean",
+                )
+            res["f2_interaction"] = f2_interaction(
+                recs, ladder, brands, epoch_pair=(e1, e2), seed=SEED
+            )
+            h2["by_ladder"][lname] = res
+        # Holm across the family of interaction tests actually reported: one per
+        # admissible ladder. Simple effects are descriptive and do not enter the
+        # family.
+        fam = {
+            k: v["f2_interaction"]["p_one_sided"]
+            for k, v in h2["by_ladder"].items()
+            if v.get("admissible") and "p_one_sided" in v.get("f2_interaction", {})
+        }
+        if fam:
+            adj = pstats.holm(fam)
+            for k, pv in adj.items():
+                h2["by_ladder"][k]["f2_interaction"]["p_holm"] = pv
+            h2["f2_family"] = sorted(fam)
+        out["h2_cross_epoch"] = h2
+
     Path(args.out).write_text(json.dumps(out, indent=2))
     print(f"[pl4] written -> {args.out}")
     return 0
