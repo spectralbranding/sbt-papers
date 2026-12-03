@@ -7,6 +7,11 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Supersede older runs on a PR; never cancel a default-branch run, so every merge is checked.
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
 permissions:
   contents: read
 
@@ -14,6 +19,7 @@ jobs:
   quality:
     name: Code Quality & Security
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     env:
       # uv's own interpreters only, never the runner image's python3, so CI
       # runs the same patch release as the Macs.
