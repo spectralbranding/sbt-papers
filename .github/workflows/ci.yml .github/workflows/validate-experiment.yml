@@ -1,0 +1,39 @@
+name: Validate Experiment Data
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/experiment/**'
+  pull_request:
+    paths:
+      - '**/experiment/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Supersede older runs on a PR; never cancel a default-branch run, so every merge is checked.
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      matrix:
+        experiment:
+          - r16-ai-native-brand-identity
+          - r15-ai-search-metamerism
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+
+      - name: Validate experiment data
+        run: |
+          cd ${{ matrix.experiment }}/experiment
+          if [ -f validation/validate.py ]; then
+            uv run python validation/validate.py --all
+          else
+            echo "No validation script found, skipping"
+          fi
