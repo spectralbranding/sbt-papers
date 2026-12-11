@@ -119,25 +119,57 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
           cache: 'false'
+        env:
+          # Development dependencies too (npm, yarn, pnpm v9, uv): build tools run on the
+          # Macs and in CI, and Dependabot alerts on them.
+          TRIVY_INCLUDE_DEV_DEPS: 'true'
 
-      # Node tooling - only if package-lock.json exists. After Trivy, so the scan sees
-      # the repository, not node_modules or the build output. Node 22 matches the
-      # deploy workflows. The build is `npm run ci:build` when the repo defines it (a
-      # build that needs no secrets), else the `npm run build` a deploy runs, so a
-      # dependency PR that breaks the site fails here instead of in the deploy.
+      # Trivy reads lockfiles, not package.json: a package.json with no lockfile beside
+      # it has dependencies nobody scans. Warn, so the run page shows it.
+      - name: Unscanned package.json
+        run: |
+          find . -name package.json -not -path '*/node_modules/*' -not -path './.git/*' \
+            -not -path './.venv/*' -not -path './venv/*' | while read -r p; do
+            d=$(dirname "$p")
+            for lock in package-lock.json pnpm-lock.yaml yarn.lock bun.lock npm-shrinkwrap.json; do
+              [ -f "$d/$lock" ] && continue 2
+            done
+            echo "::warning file=${p#./}::no lockfile beside ${p#./}, so Trivy cannot scan its dependencies"
+          done
+
+      # Node tooling - only if package-lock.json exists, at the root or in the directory
+      # the repository variable FLEET_NODE_DIR names (securedoc: app). After Trivy, so
+      # the scan sees the repository, not node_modules or the build output. Node 22
+      # matches the deploy workflows. The build is `npm run ci:build` when the project
+      # defines it (a build that needs no secrets), else the `npm run build` a deploy
+      # runs, so a dependency PR that breaks the site fails here instead of in the deploy.
+      - name: Locate Node project
+        id: node
+        env:
+          NODE_DIR: ${{ vars.FLEET_NODE_DIR || '.' }}
+        run: |
+          if [ -f "$NODE_DIR/package-lock.json" ]; then
+            echo "dir=$NODE_DIR" >> "$GITHUB_OUTPUT"
+          elif [ "$NODE_DIR" != . ]; then
+            echo "::warning::FLEET_NODE_DIR is '$NODE_DIR', which has no package-lock.json; Node steps skipped"
+          fi
+
       - name: Set up Node
-        if: hashFiles('package-lock.json') != ''
+        if: steps.node.outputs.dir != ''
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: ${{ steps.node.outputs.dir }}/package-lock.json
 
       - name: Install Node Dependencies
-        if: hashFiles('package-lock.json') != ''
+        if: steps.node.outputs.dir != ''
+        working-directory: ${{ steps.node.outputs.dir }}
         run: npm ci
 
       - name: Build (Node)
-        if: hashFiles('package-lock.json') != ''
+        if: steps.node.outputs.dir != ''
+        working-directory: ${{ steps.node.outputs.dir }}
         run: |
           # Last resort when no secret-free build exists (marker file)
           if [ -f ".ci-skip-build" ]; then
