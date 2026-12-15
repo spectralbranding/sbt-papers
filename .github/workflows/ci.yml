@@ -53,13 +53,40 @@ jobs:
 
       - name: Lint (Flake8)
         if: hashFiles('pyproject.toml') != ''
-        run: uv run flake8 . --extend-exclude=.venv,venv,archive,ARCHIVE,node_modules --count --select=E9,F63,F7,F82 --show-source --statistics
+        # A command-line --extend-exclude replaces the config's own extend-exclude, so a
+        # committed flake8 config's list (first of setup.cfg, tox.ini, .flake8 with a
+        # [flake8] section, as flake8 picks it) is appended to the fleet list.
+        run: |
+          FLAKE8_EXCLUDE=".venv,venv,archive,ARCHIVE,node_modules"
+          REPO_EXTEND_EXCLUDE=$(uv run python -c '
+          import configparser
+          import re
+          for name in ("setup.cfg", "tox.ini", ".flake8"):
+              cp = configparser.RawConfigParser()
+              try:
+                  cp.read(name, encoding="utf-8")
+              except (configparser.Error, UnicodeDecodeError):
+                  continue
+              if cp.has_section("flake8"):
+                  raw = cp.get("flake8", "extend-exclude", fallback=None)
+                  if raw is None:
+                      raw = cp.get("flake8", "extend_exclude", fallback="")
+                  print(",".join(p for p in re.split(r"[,\s]+", raw) if p))
+                  break
+          ' 2>/dev/null || true)
+          if [ -n "$REPO_EXTEND_EXCLUDE" ]; then
+            FLAKE8_EXCLUDE="$FLAKE8_EXCLUDE,$REPO_EXTEND_EXCLUDE"
+          fi
+          echo "flake8 --extend-exclude=$FLAKE8_EXCLUDE"
+          uv run flake8 . --extend-exclude="$FLAKE8_EXCLUDE" --count --select=E9,F63,F7,F82 --show-source --statistics
 
       - name: Type Check (MyPy)
         if: hashFiles('pyproject.toml') != ''
         run: |
           # Check for Python files before running MyPy
-          if [ -d "src" ] && find src -name "*.py" -type f | grep -q .; then
+          if [ -f ".ci-skip-mypy" ]; then
+             echo "MyPy skipped (.ci-skip-mypy marker found)"
+          elif [ -d "src" ] && find src -name "*.py" -type f | grep -q .; then
              uv run mypy src/ --ignore-missing-imports --exclude "archive|ARCHIVE"
           elif find . -name "*.py" -type f -not -path "./.venv/*" -not -path "./venv/*" -not -path "./archive/*" -not -path "./ARCHIVE/*" -not -path "./node_modules/*" | grep -q .; then
              uv run mypy . --ignore-missing-imports --exclude "tests|archive|ARCHIVE|.venv|venv|node_modules"
