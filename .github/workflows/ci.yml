@@ -28,6 +28,66 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Trivy binary from its GitHub release, checked against the release's checksum
+      # file. setup-trivy (inside trivy-action) downloads the tarball from
+      # get.trivy.dev, which is NXDOMAIN since 2026-11-03 (aquasecurity/trivy#11537,
+      # aquasecurity/setup-trivy#42): curl exit 6. Installed outside the checkout so
+      # the scan of '.' does not see it.
+      - name: Install Trivy (GitHub release)
+        env:
+          TRIVY_VERSION: '0.70.0'
+        run: |
+          set -euo pipefail
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          tgz="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          sums="trivy_${TRIVY_VERSION}_checksums.txt"
+          dir="$RUNNER_TEMP/trivy-bin"
+          mkdir -p "$dir"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o "$tgz" "$base/$tgz"
+          curl -fsSL --retry 3 -o "$sums" "$base/$sums"
+          grep " ${tgz}\$" "$sums" | sha256sum -c -
+          tar -xzf "$tgz" -C "$dir" trivy
+          rm -f "$tgz" "$sums"
+          echo "$dir" >> "$GITHUB_PATH"
+          "$dir/trivy" --version
+
+      # Security scan - runs for ALL project types, before any dependency is installed:
+      # it reads the repository and its lockfiles, not the files of third-party packages
+      # in .venv (an example in a package's docstring was reported as a leaked key).
+      - name: Security (Trivy)
+        # Pinned by commit SHA (trivy-action tags were force-pushed in March 2026).
+        # skip-setup-trivy: the binary comes from the step above. cache: 'false'
+        # skips the trivy-DB cache step, where a setup-trivy change rejects the
+        # $HOME-containing default path and fails the step.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          skip-setup-trivy: true
+          scan-type: 'fs'
+          scan-ref: '.'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+          cache: 'false'
+        env:
+          # Development dependencies too (npm, yarn, pnpm v9, uv): build tools run on the
+          # Macs and in CI, and Dependabot alerts on them.
+          TRIVY_INCLUDE_DEV_DEPS: 'true'
+
+      # Trivy reads lockfiles, not package.json: a package.json with no lockfile beside
+      # it has dependencies nobody scans. Warn, so the run page shows it.
+      - name: Unscanned package.json
+        run: |
+          find . -name package.json -not -path '*/node_modules/*' -not -path './.git/*' \
+            -not -path './.venv/*' -not -path './venv/*' | while read -r p; do
+            d=$(dirname "$p")
+            for lock in package-lock.json pnpm-lock.yaml yarn.lock bun.lock npm-shrinkwrap.json; do
+              [ -f "$d/$lock" ] && continue 2
+            done
+            echo "::warning file=${p#./}::no lockfile beside ${p#./}, so Trivy cannot scan its dependencies"
+          done
+
       # Python tooling - only if pyproject.toml exists
       - name: Install uv
         if: hashFiles('pyproject.toml') != ''
@@ -45,7 +105,9 @@ jobs:
 
       - name: Install Dependencies
         if: hashFiles('pyproject.toml') != ''
-        run: uv sync --all-extras --dev
+        # --locked: a missing or outdated uv.lock fails here. Trivy above scanned that file, so
+        # what gets installed must be what was scanned.
+        run: uv sync --locked --all-extras --dev
 
       - name: Lint (Black)
         if: hashFiles('pyproject.toml') != ''
@@ -105,64 +167,6 @@ jobs:
           else
             echo "No tests found, skipping."
           fi
-
-      # Trivy binary from its GitHub release, checked against the release's checksum
-      # file. setup-trivy (inside trivy-action) downloads the tarball from
-      # get.trivy.dev, which is NXDOMAIN since 2026-11-03 (aquasecurity/trivy#11537,
-      # aquasecurity/setup-trivy#42): curl exit 6. Installed outside the checkout so
-      # the scan of '.' does not see it.
-      - name: Install Trivy (GitHub release)
-        env:
-          TRIVY_VERSION: '0.70.0'
-        run: |
-          set -euo pipefail
-          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
-          tgz="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          sums="trivy_${TRIVY_VERSION}_checksums.txt"
-          dir="$RUNNER_TEMP/trivy-bin"
-          mkdir -p "$dir"
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 -o "$tgz" "$base/$tgz"
-          curl -fsSL --retry 3 -o "$sums" "$base/$sums"
-          grep " ${tgz}\$" "$sums" | sha256sum -c -
-          tar -xzf "$tgz" -C "$dir" trivy
-          rm -f "$tgz" "$sums"
-          echo "$dir" >> "$GITHUB_PATH"
-          "$dir/trivy" --version
-
-      # Security scan - runs for ALL project types
-      - name: Security (Trivy)
-        # Pinned by commit SHA (trivy-action tags were force-pushed in March 2026).
-        # skip-setup-trivy: the binary comes from the step above. cache: 'false'
-        # skips the trivy-DB cache step, where a setup-trivy change rejects the
-        # $HOME-containing default path and fails the step.
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          skip-setup-trivy: true
-          scan-type: 'fs'
-          scan-ref: '.'
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
-          cache: 'false'
-        env:
-          # Development dependencies too (npm, yarn, pnpm v9, uv): build tools run on the
-          # Macs and in CI, and Dependabot alerts on them.
-          TRIVY_INCLUDE_DEV_DEPS: 'true'
-
-      # Trivy reads lockfiles, not package.json: a package.json with no lockfile beside
-      # it has dependencies nobody scans. Warn, so the run page shows it.
-      - name: Unscanned package.json
-        run: |
-          find . -name package.json -not -path '*/node_modules/*' -not -path './.git/*' \
-            -not -path './.venv/*' -not -path './venv/*' | while read -r p; do
-            d=$(dirname "$p")
-            for lock in package-lock.json pnpm-lock.yaml yarn.lock bun.lock npm-shrinkwrap.json; do
-              [ -f "$d/$lock" ] && continue 2
-            done
-            echo "::warning file=${p#./}::no lockfile beside ${p#./}, so Trivy cannot scan its dependencies"
-          done
 
       # Node tooling - only if package-lock.json exists, at the root or in the directory
       # the repository variable FLEET_NODE_DIR names (securedoc: app). After Trivy, so
